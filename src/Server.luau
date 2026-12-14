@@ -13,24 +13,24 @@ local owner, avatar, trip, hand, resting
 local previous
 
 local function nestLabel(count)
-	return (if count > 0 then "Collect  " else "Nest  ")..count.."/"..Economy.capacity
+	return (if count > 0 then "Collect " else "Nest ")..count.."/"..Economy.capacity
 end
 
 local function update()
 	draw(s)
 	local buttons = {
 		nest1 = nestLabel(s.nests[1]),
-		stock = if s.held > 0 then "Stock "..s.held.."  •  "..#s.stock.." here" else "Stand  •  "..#s.stock,
+		stock = if s.held > 0 then "Stock "..s.held.."\n"..#s.stock.." here" else "Stand • "..#s.stock,
 	}
 	if s.hens == 2 then
 		buttons.nest2 = nestLabel(s.nests[2])
 	elseif not s.arrival then
-		buttons.hen = "Hen  •  $10"
+		buttons.hen = "Hen • $10"
 	end
 	if Economy.cost(s,"hire") then
-		buttons.hire = "Hire carrier  •  $15"
+		buttons.hire = "Hire carrier\n$15"
 	elseif s.carrier and not s.planted then
-		buttons.plant = "Plant carrot  •  Free"
+		buttons.plant = "Plant carrot\nFree"
 	end
 	local upgrades = {}
 	for key, spec in Economy.upgrades do

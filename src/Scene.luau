@@ -146,7 +146,7 @@ function Scene.create()
 			bought.Parent = nil
 			local remaining = Economy.value(s,"speed")-(s.shopping or 0)/10
 			shopper.Parent = if #s.stock > 0 and remaining <= 2 then root else nil
-			move(shopper,pos(25,-10),counter,1-remaining/2)
+			move(shopper,pos(25,-3),counter,1-remaining/2)
 		end
 	end
 	return root, draw
