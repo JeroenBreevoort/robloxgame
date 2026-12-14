@@ -1,10 +1,10 @@
 # Willow Lane • first playable art sockets
 
-Source: `src/Art.luau` (slots, sizing, clones), `src/Scene.luau` (placement and motion), `src/Client.luau` (fixed player view). Provide one static GLB per named piece. Only approved copies in `ServerStorage.FarmArt.<Name>` are used; names below are case-sensitive direct children. Studio import, approval and placement of source copies belong to ROBL-1, not the installer.
+Source: `src/Art.luau` (slots, sizing, clones), `src/Scene.luau` (placement and motion), `src/Client.luau` (player view). Provide one static GLB per named piece. Only approved copies in `ServerStorage.FarmArt.<Name>` are used; names below are case-sensitive direct children. Studio import, approval and placement of source copies belong to ROBL-1, not the installer.
 
 ## Shared convention
 
-All tuples are **Roblox Studio X, Y, Z studs**, +Y up, **+Z front** toward the fixed camera, +X screen-right. This describes visible geometry in Studio, not a raw GLB axis or a pivot’s LookVector. Author at one Blender unit per stud, then verify size and facing after import. From +Z looking toward −Z, the sign should read normally, the coop ramp should point toward you and the stand counter should be in front of the canopy.
+All tuples are **Roblox Studio X, Y, Z studs**, +Y up, **+Z front** toward spawn, +X screen-right at spawn. This describes visible geometry in Studio, not a raw GLB axis or a pivot’s LookVector. Author at one Blender unit per stud, then verify size and facing after import. From +Z looking toward −Z, the sign should read normally, the coop ramp should point toward you and the stand counter should be in front of the canopy.
 
 The first Willow Lane imports faced −Z in Studio. All 13 stored `FarmArt` copies were turned 180° around world Y for version 12. **Do not turn those copies again.** For a fresh import only, inspect the geometry and turn the stored copy 180° around Y if it faces away. Do not mirror or change scale. Runtime applies no corrective turn.
 
@@ -27,7 +27,7 @@ Each fallback perch is 5.4 × 0.7 × 1.1, centered at the hen X/Z. Do not enlarg
 
 | Name | X × Y × Z | Placement / interface |
 | --- | --- | --- |
-| Stand | 9.10 × 9.58 × 6.34 | Ground at (12,0,−6). Counter **Y 3.10**. Support the full crate footprint X ±2.0, Z 0.59…2.73. Keep X ±2.1, Z 0.54…2.78 clear above counter, including the awning: camera looks steeply down from +Z. Rear canopy can use Z −3.17…0.5; posts outside X ±2.1. |
+| Stand | 9.10 × 9.58 × 6.34 | Ground at (12,0,−6). Counter **Y 3.10**. Support the full crate footprint X ±2.0, Z 0.59…2.73. Keep X ±2.1, Z 0.54…2.78 clear above counter, including the awning. Rear canopy can use Z −3.17…0.5; posts outside X ±2.1. |
 | OpenSign | 3.89 × 2.19 × 0.48 | Separate, including hangers. Stand-local (0,4.81,0.25), top Y 7.00. Provide mounting beam at Y 7.00; keep X ±1.95, Z 0.01…0.49 clear below it. Face lettering +Z. No lettering baked into Stand. |
 | Crate | 4 × ~1 × 2.14 max | **EMPTY** open crate at Stand-local (0,3.10,1.66). Do not use the egg-filled pilot. Base/liner top Y 0.50, clear interior X ±1.61 and Z ±0.46 above liner. |
 
@@ -44,4 +44,4 @@ Crate egg bases are (−1.15,0.50,0), (0,0.50,0), (+1.15,0.50,0), i.e. Stand-loc
 | Seed | 2.10 × 2.60 × ~0.5 | Upright carrot seed packet at Patch-local (0,0.50,0), removed at planting. |
 | Sprout | 1.60 × ~1.5 × ~0.8 | Separate planted marker replacing packet at Patch-local (0,0.50,0); no growth. |
 
-Moving props use the **final local CFrame chain**, including bounce, yaw and roll: Carrier → Basket → Egg; Shopper → Egg. Do not bake a world-facing compensation into any prop. Check the empty and loaded states from the fixed camera, especially between counter and awning and during turns.
+Moving props use the **final local CFrame chain**, including bounce, yaw and roll: Carrier → Basket → Egg; Shopper → Egg. Do not bake a world-facing compensation into any prop. Check the empty and loaded states while walking at eye height, especially between counter and awning and during turns.
