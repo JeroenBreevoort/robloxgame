@@ -4,7 +4,11 @@ Source: `src/Art.luau` (slots, sizing, clones), `src/Scene.luau` (placement and 
 
 ## Shared convention
 
-All tuples are **Roblox X, Y, Z studs**, +Y up, **+Z front** toward the camera, +X screen-right. One Blender unit = one stud; with standard glTF conversion use Blender +Z up, −Y front. Check the imported orientation. Every slot uses the **bottom center of its entire axis-aligned bounding box** as origin, including hats, ramps, lettering, hangers etc. Center the visible geometry accordingly. Runtime recalculates this pivot; do not depend on custom origins or attachments. Local offsets below are from that origin to the child’s bottom center. Parent rotation carries the child with it.
+All tuples are **Roblox Studio X, Y, Z studs**, +Y up, **+Z front** toward the fixed camera, +X screen-right. This describes visible geometry in Studio, not a raw GLB axis or a pivot’s LookVector. Author at one Blender unit per stud, then verify size and facing after import. From +Z looking toward −Z, the sign should read normally, the coop ramp should point toward you and the stand counter should be in front of the canopy.
+
+The first Willow Lane imports faced −Z in Studio. All 13 stored `FarmArt` copies were turned 180° around world Y for version 12. **Do not turn those copies again.** For a fresh import only, inspect the geometry and turn the stored copy 180° around Y if it faces away. Do not mirror or change scale. Runtime applies no corrective turn.
+
+Every slot uses the **bottom center of its entire axis-aligned bounding box** as origin, including hats, ramps, lettering, hangers etc. Center the visible geometry accordingly. Runtime recalculates this pivot; do not depend on custom origins or attachments. Local offsets below are from that origin to the child’s bottom center. Parent rotation carries the child with it.
 
 Supply a static Archivable Model or MeshPart, axis-aligned, no scripts, hidden helpers, cameras, collisions, constraints or animation. Clones are scaled **uniformly to X width only**, never squashed. Heights and depths are target envelopes after scaling, not additional forced scales. No pre-attached eggs, NPC props, signs, hens, nests or crops. Missing slots use native placeholders. Placement below uses farm coordinates: add 300 to world Y only.
 
@@ -13,11 +17,11 @@ Supply a static Archivable Model or MeshPart, axis-aligned, no scripts, hidden h
 | Name | X × Y × Z | Placement / interface |
 | --- | --- | --- |
 | Coop | 7.19 × 8.51 × 8.72 | One shared backdrop at (−12,0,−13.5), ramp included facing +Z, front edge −9.14. No baked perch, hen or nest. |
-| Hen | 2.70 × 2.61 × 2.06 | Feet on separate runtime perches at (−18,0.70,−8) and (−6,0.70,−8). Keep feet within ±0.55 Z. Second walks in from screen right of the perches. |
+| Hen | 2.70 × 2.61 × 2.06 | Feet at (−18,0,−8) and (−6,0,−8) with imported Coop and Nest; Y 0.70 on fallback perches otherwise. Keep feet within ±0.55 Z. Second walks in from screen right. |
 | Nest | 5 × 1.28 × 3.22 | Ground at (−18,0,−4) and (−6,0,−4). Straw rim may reach 1.28; seating surface **Y 0.88**. Keep egg row free of straw above this plane within ±1.67 X and ±0.48 Z. |
 | Egg | 0.91 × 1.16 × 0.91 | Upright. Nest sockets (−1.17,0.88,0), (0,0.88,0), (+1.17,0.88,0). Same single reusable egg everywhere. |
 
-Each runtime perch is 5.4 × 0.7 × 1.1, centered at the hen X/Z, independent of the coop. Keep nest and perch separate for tapping. Do not enlarge the coop to span both.
+Each fallback perch is 5.4 × 0.7 × 1.1, centered at the hen X/Z. Do not enlarge the coop to span both.
 
 ## Roadside
 
