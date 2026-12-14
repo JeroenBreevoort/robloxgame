@@ -9,6 +9,7 @@ end
 
 local storage = roblox.Instance.new("ServerStorage")
 local env = {
+	workspace=roblox.Instance.new("Folder"),
 	game={GetService=function() return storage end},
 	Random={new=function() return { NextNumber=function() return 0 end } end},
 	script={Parent={Economy=E}},
@@ -28,6 +29,8 @@ local farm,draw = scene.create()
 local s = E.new()
 draw(s)
 near(farm.Coop:GetPivot().Position,V(-12,300,-13.5))
+near(farm.Hen:GetPivot().Position,V(-18,300.7,-8))
+assert(not farm:GetAttribute("ImportedSign") and not farm:GetAttribute("Dressed"))
 near(farm.OpenSign:GetPivot().Position,V(12,304.81,-5.75))
 near(farm.Crate:GetPivot().Position,V(12,303.1,-4.34))
 assert(farm.OpenSign:GetAttribute("Action") == "stock")
@@ -89,3 +92,22 @@ for name in widths do
 	assert(source.Parent == assets and not source.Anchored)
 end
 print("13 named art slot widths, clone isolation and collision flags passed")
+local scenery = roblox.Instance.new("Folder")
+scenery.Name = "Scenery"
+scenery.Parent = env.workspace
+env.script.Parent.Art = art
+local dressed,redraw = load("Scene").create()
+assert(dressed:GetAttribute("Dressed") and dressed:GetAttribute("ImportedSign"))
+local state = E.new()
+state.hens = 2
+redraw(state)
+local parts,hens = 0,0
+for _,child in dressed:GetChildren() do
+	if child:IsA("BasePart") then parts+=1 end
+	if child.Name=="Hen" then
+		hens+=1
+		assert(child:GetPivot().Position.Y==300)
+	end
+end
+assert(parts==4 and hens==2)
+print("Dressed scene retains ground and three paths, both hens grounded, imported sign detected")

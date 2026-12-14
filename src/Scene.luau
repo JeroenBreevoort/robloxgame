@@ -26,6 +26,10 @@ local function landscape(root)
 	block(root,0xEECB8F,23,floor,0, 8,0.08,100)
 	block(root,0xEECB8F,1,floor,1, 42,0.06,4)
 	block(root,0xEECB8F,0,floor,9, 6,0.07,14)
+	if workspace:FindFirstChild("Scenery") then
+		root:SetAttribute("Dressed",true)
+		return
+	end
 	for i = -6,5 do
 		block(root,0xA5633C,i*5,floor+1,-20, 0.55,2.5,0.55)
 		for _, y in {0.65,1.55} do
@@ -63,17 +67,25 @@ function Scene.create()
 	root.Name = "FarmSession"
 	root.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 	landscape(root)
-	make(root,"Coop",pos(-12,-13.5))
+	local coop = make(root,"Coop",pos(-12,-13.5))
 	make(root,"Stand",stand,"stock")
-	make(root,"OpenSign",stand+v(0,4.81,0.25),"stock")
+	local sign = make(root,"OpenSign",stand+v(0,4.81,0.25),"stock")
+	root:SetAttribute("ImportedSign",sign:GetAttribute("Imported"))
 	make(root,"Crate",crate,"stock")
-	make(root,"Hen",pos(-18,-8,0.7),"nest1")
 	local bowls, eggs = {}, { {}, {} }
 	for i,location in nests do
-		local perch = block(root,0xA5633C,location.X,floor+0.35,-8, 5.4,0.7,1.1)
-		if i == 2 then perch:SetAttribute("Action","hen") end
 		bowls[i] = make(root,"Nest",location)
 	end
+	local henHeight = 0
+	if not (coop:GetAttribute("Imported") and bowls[1]:GetAttribute("Imported")) then
+		henHeight = 0.7
+		for i,location in nests do
+			local perch = block(root,0xA5633C,location.X,floor+0.35,-8, 5.4,0.7,1.1)
+			if i == 2 then perch:SetAttribute("Action","hen") end
+		end
+	end
+	make(root,"Hen",pos(-18,-8,henHeight),"nest1")
+	local secondHome = pos(-6,-8,henHeight)
 	local hire = make(root,"Basket",paths.hire,"hire")
 	hire.Parent = nil
 	local second, carrier, basket, cargo, soil, packet
@@ -96,9 +108,9 @@ function Scene.create()
 		if s.arrival or s.hens == 2 then
 			second = second or make(root,"Hen",pos(4,-8),"nest2")
 			if s.arrival then
-				move(second,pos(4,-8),pos(-6,-8,0.7),1-(s.arrival-s.tick)/30)
+				move(second,pos(4,-8),secondHome,1-(s.arrival-s.tick)/30)
 			else
-				second:PivotTo(CFrame.new(pos(-6,-8,0.7)))
+				second:PivotTo(CFrame.new(secondHome))
 			end
 		end
 		for j = 1,3 do

@@ -15,6 +15,7 @@ end
 local buttons = {nest1=item(),nest2=item(),hen=item(),stock=item(),hire=item(),plant=item()}
 local upgrades = {production=item(),price=item(),speed=item()}
 local env = {
+	farm={GetAttribute=function(self,key) return self[key] end},
 	workspace={CurrentCamera=camera},buttons=buttons,upgrades=upgrades,
 	sign=item(),balance=item(),milestone=item(),basket=item(),payout=item(),
 }
@@ -44,8 +45,9 @@ local function box(x,y,z,w,h,d)
 	end
 	return bounds
 end
-local function check(w,h)
+local function check(w,h,dressed)
 	camera.ViewportSize = R.Vector2.new(w,h)
+	env.farm.Dressed,env.farm.ImportedSign = dressed,dressed
 	for _,purchased in upgrades do
 		for _,button in upgrades do button.Visible = button~=purchased end
 		layout()
@@ -54,6 +56,10 @@ local function check(w,h)
 	end
 	upgrades.production.Visible,upgrades.price.Visible,upgrades.speed.Visible = false,true,true
 	layout()
+	if w==801 then
+		assert(env.sign.Visible==not dressed)
+		assert(buttons.stock.TextSize==18 and upgrades.price.Size.Y.Offset>=56)
+	end
 	local controls = {balance=env.balance,payout=env.payout,basket=env.basket,milestone=env.milestone,
 		price=upgrades.price,speed=upgrades.speed}
 	if env.sign.Visible then controls.sign=env.sign end
@@ -70,6 +76,16 @@ local function check(w,h)
 		shopper=box(25,0,-3,2.7,4.34,2.4),
 		departure=box(26,0,6,3.6,4.34,3.6),
 	}
+	if dressed and w==801 then
+		obstacles.windmill = box(6,0,-27,3.68,5.49,2.87)
+		local mill = obstacles.windmill
+		print("Windmill projected extent",mill[2],mill[4])
+		assert(mill[2]>0)
+		for _,bounds in {box(-34,0,-29,12.19,12.74,11),box(-4,0,-31,11.01,10.07,10.33)} do
+			print("Tree projected extent",bounds[2],bounds[4])
+			assert(bounds[4]>0 and bounds[3]>0 and bounds[1]<w)
+		end
+	end
 	for name,control in controls do
 		local r = rect(control)
 		assert(r[1]>=0 and r[2]>=0 and r[3]<=w and r[4]<=h,`{w}x{h}: {name} off screen`)
@@ -83,5 +99,6 @@ local function check(w,h)
 	print(`{w}x{h}: {buttons.stock.TextSize}px station text, {buttons.stock.Size.Y.Offset}px targets`)
 end
 for _,size in {{801,413},{568,320},{640,360},{768,1024},{1280,720},{1920,1080},{320,568},{390,844}} do
-	check(size[1],size[2])
+	check(size[1],size[2],false)
+	check(size[1],size[2],true)
 end

@@ -25,7 +25,9 @@ In edit mode, place an approved **copy** as a direct child of `ServerStorage.Far
 
 Use one Archivable static Model or MeshPart per slot, upright +Y, front +Z, axis-aligned, at 1 Blender unit per stud. No scripts, constraints, hidden helpers or extra collision bounds. Runtime clones are anchored, made noncolliding, uniformly scaled to the listed X width and positioned by bottom center. Keep similar proportions; sockets do not follow arbitrary shapes. Original instances stay untouched.
 
-Check the shared coop behind both perches and the separate Open sign. Tap the nest, hen, crate and sign; watch for clear sightlines to the three displayed eggs. Inspect the turning carrier’s basket and shopper’s egg, including their tilt in motion. Check that both seed packet and planted sprout sit on the soil. Test with native placeholders first, then repeat with any approved copies.
+Keep the existing 13 Willow Lane copies as oriented in Studio version 12. For fresh imports verify visible fronts face Studio +Z, not merely that the pivot is aligned; see [art-slots.md](art-slots.md). With imported Coop and Nest, check that both hens rest on grass without perch bars, including after the second walks in. With imported OpenSign check that no extra phone caption covers the lettering. Missing slots still use native fallbacks.
+
+With `Workspace.Scenery` present at Play start, verify ground and paths remain but native sphere trees, fence and flower dots do not. At 801 × 413 and desktop check the strip beyond the fence, the windmill, the top balance, nest labels near the path and sale/queue badges above the stall. The wider view reduces world-object size, not button dimensions. Tap the nest, hen, crate and sign; watch for clear sightlines to the three displayed eggs. Inspect the turning carrier’s basket and shopper’s egg, including their tilt in motion. Check that both seed packet and planted sprout sit on the soil.
 
 ## Build and verify in the cloud
 

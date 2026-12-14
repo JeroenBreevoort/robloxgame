@@ -177,6 +177,7 @@ function Art.make(parent, name, position, action)
 			end
 		end
 		model:ScaleTo(widths[name] / model:GetExtentsSize().X)
+		model:SetAttribute("Imported",true)
 	else
 		build[name](model)
 	end

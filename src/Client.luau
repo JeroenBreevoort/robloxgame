@@ -118,11 +118,14 @@ local function layout()
 	local size = camera.ViewportSize
 	if size.X < 2 or size.Y < 2 then return end
 	local compact = size.X < 560 and size.Y >= 500
-	local scale = math.min(size.X/(if compact then 56 else 64),size.Y/44)
+	local dressed = farm:GetAttribute("Dressed") and size.Y >= 400 and not compact
+	local baseScale = math.min(size.X/(if compact then 56 else 64),size.Y/44)
+	local scale = if dressed then math.min(baseScale,size.Y/49) else baseScale
 	local center = Vector3.new(0,300,0)
-	camera.CFrame = CFrame.lookAt(center+Vector3.new(0,120,80),center)
-	camera.Focus = CFrame.new(center)
-	camera.FieldOfView = math.deg(2*math.atan(size.Y/(2*scale*(camera.CFrame.Position-center).Magnitude)))
+	local focus = center+Vector3.new(0,0,if dressed then -2 else 0)
+	camera.CFrame = CFrame.lookAt(focus+Vector3.new(0,120,80),focus)
+	camera.Focus = CFrame.new(focus)
+	camera.FieldOfView = math.deg(2*math.atan(size.Y/(2*scale*(camera.CFrame.Position-focus).Magnitude)))
 	local function project(x,y,z)
 		return camera:WorldToViewportPoint(center+Vector3.new(x,y,z))
 	end
@@ -131,12 +134,12 @@ local function layout()
 		item.Size = UDim2.fromOffset(w,h)
 	end
 	local mid = size.X/2
-	local h = math.clamp(scale*3.6,44,58)
-	local font = math.min(math.clamp(math.floor(scale*2),18,24),math.floor(size.X/35))
+	local h = math.clamp(baseScale*3.6,44,58)
+	local font = math.min(math.clamp(math.floor(baseScale*2),18,24),math.floor(size.X/35))
 	local nestWidth = font*6.3
 	local sideWidth = font*7.5
-	local row = project(0,0,1.5).Y+h/2
-	local secondX = math.min(project(-6,0,-4).X,mid-2.6*scale-nestWidth/2)
+	local row = project(0,0,0.7).Y+h/2
+	local secondX = math.min(project(-6,0,-4).X,mid-3.2*scale-nestWidth/2)
 	local firstX = math.min(project(-18,0,-4).X,secondX-nestWidth-6)
 	local standX = project(16.55,5,-3).X+8+sideWidth/2
 	local patchX = project(16,0,11.5).X+8+sideWidth/2
@@ -165,17 +168,19 @@ local function layout()
 	place(buttons.plant,patchX,patchY,sideWidth,h)
 	place(buttons.hire,hireX,math.max(patchY,row+h+5),sideWidth,h)
 	local panel = project(12,5.61,-5.51)
-	sign.Visible = scale < 16
+	sign.Visible = scale < 16 and not farm:GetAttribute("ImportedSign")
 	place(sign,panel.X,math.min(panel.Y,project(12,4.76,-4.8).Y-11),52,18)
 	local top = if compact then 60 else 6
 	local balanceWidth = math.clamp(scale*18,160,320)
-	place(balance,mid+balanceWidth/2-scale*6,small/2+top,balanceWidth,small)
-	local payoutX = project(12,0,-6).X
-	local basketX = math.min(size.X-42,project(22,0,-6).X)
-	place(payout,math.min(payoutX,basketX-78),small*1.5+top+4,math.max(70,scale*6),small)
-	place(basket,basketX,small*1.5+top+4,math.max(74,scale*7),small)
+	local balanceX = if dressed then math.min(size.X-balanceWidth/2-10,mid+scale*10+balanceWidth/2) else mid+balanceWidth/2-scale*6
+	place(balance,balanceX,small/2+top,balanceWidth,small)
+	local badgeWidth = math.max(74,scale*6)
+	local badgeY = math.max(small*1.5+top+4,project(12,9.58,-9.17).Y-small/2-6)
+	local payoutX = (if compact then size.X else standX-sideWidth/2)-badgeWidth/2-5
+	place(payout,payoutX,badgeY,badgeWidth,small)
+	place(basket,payoutX-badgeWidth-6,badgeY,badgeWidth,small)
 	local width = math.min(size.X*0.29,255)
-	local upgradeH = math.clamp(scale*6,48,92)
+	local upgradeH = math.clamp(baseScale*6,48,92)
 	local slot
 	for i,name in order do
 		local button = upgrades[name]
