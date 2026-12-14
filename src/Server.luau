@@ -45,6 +45,7 @@ local function update()
 		cash = s.cash, buttons = buttons, upgrades = upgrades, held = s.held,
 		sales = s.sales, last = s.last, basket = index, busy = trip ~= nil,
 		opening = s.sales == 0 and s.held == 0 and #s.stock == 0,
+		completed = s.completed,
 	})
 	if previous ~= json then
 		farm:SetAttribute("View",json)

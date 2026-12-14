@@ -53,6 +53,8 @@ end
 local balance = badge(nil,ink,paper)
 local payout = badge(nil,gold,ink)
 local basket = badge(nil,ink,gold)
+local milestone = badge(nil,green,paper)
+milestone.Text = "Farm running on its own"
 local delta = ""
 local function showCash()
 	balance.Text = "Farm  $"..view.cash..delta..(if view.held > 0 then "   •   "..view.held.." held" else "")
@@ -94,6 +96,10 @@ local function refresh()
 		basket.Text = if view.basket == 1 then "🧺 Next" else "🧺 #"..view.basket
 	end
 	if old and view.sales > old.sales then
+		if view.completed and not old.completed and view.last.time == view.completed then
+			milestone.Visible = true
+			task.delay(3,function() milestone.Visible = false end)
+		end
 		delta = "  +"..view.last.amount
 		payout.Text = (if view.last.source == "carrier" then "🧺 " else "").."+$"..view.last.amount
 		payout.Visible = true
@@ -132,6 +138,8 @@ local function layout()
 	place(basket,4,-7,6)
 	balance.Position = UDim2.new(0.5,0,0,h/2+7)
 	balance.Size = UDim2.fromOffset(math.clamp(scale*18,160,320),h)
+	milestone.Position = UDim2.new(0.5,0,0,h*1.5+12)
+	milestone.Size = UDim2.fromOffset(math.clamp(scale*23,220,360),h)
 	local width = math.min(size.X*0.29,255)
 	for i,name in order do
 		local button = upgrades[name]
