@@ -96,11 +96,20 @@ local scenery = roblox.Instance.new("Folder")
 scenery.Name = "Scenery"
 scenery.Parent = env.workspace
 env.script.Parent.Art = art
-local dressed,redraw = load("Scene").create()
+local dressed,redraw,prompts = load("Scene").create()
 assert(dressed:GetAttribute("Dressed") and dressed:GetAttribute("ImportedSign"))
 local state = E.new()
-state.hens = 2
 redraw(state)
+assert(prompts.nest1.Enabled and prompts.hen.Enabled and not prompts.nest2.Enabled)
+assert(not prompts.stock.Enabled and not prompts.price.Enabled and not prompts.hire.Enabled)
+state.held=2
+redraw(state)
+assert(prompts.stock.Enabled)
+state.held=0
+state.hens = 2
+state.nests[2]=1
+redraw(state)
+assert(prompts.nest2.Enabled and not prompts.hen.Enabled)
 local parts,hens = 0,0
 for _,child in dressed:GetChildren() do
 	if child:IsA("BasePart") then parts+=1 end
@@ -109,5 +118,68 @@ for _,child in dressed:GetChildren() do
 		assert(child:GetPivot().Position.Y==300)
 	end
 end
-assert(parts==4 and hens==2)
-print("Dressed scene retains ground and three paths, both hens grounded, imported sign detected")
+assert(parts==5 and hens==2)
+print("Dressed scene retains ground and four paths, both hens grounded, imported sign detected")
+local walls = dressed.Collision
+local posts,edges=0,0
+for _,wall in walls:GetChildren() do
+	assert(wall.Anchored and wall.CanCollide and wall.Transparency==1)
+	if wall.Name=="PennantPost" then
+		local p=wall.CFrame.Position
+		near(p,V(if p.X<0 then -6.78 else 5.82,303.495,-12.05))
+		posts+=1
+	elseif wall.Name=="Edge" then
+		local p=wall.CFrame.Position
+		assert(math.abs(p.X)==79.5 or math.abs(p.Z)==59.5)
+		edges+=1
+	end
+end
+assert(#walls:GetChildren()==10 and posts==2 and edges==4)
+near(walls.BackFence.CFrame.Position,V(-5.9,301.12,-20))
+near(walls.BackFence.Size,V(48.8,2.24,0.49))
+near(walls.LeftFence.Size,V(0.49,2.24,39.04))
+near(walls.Coop.Size,V(7.19,8.51,8.72))
+near(walls.Stand.Size,V(9.1,9.58,6.34))
+local approaches = {
+	nest1={-18,1}, nest2={-6,1}, hen={-6,1}, stock={12,1},
+	hire={-13,9}, plant={6,9}, production={-19,1}, price={4,1}, speed={17,1},
+}
+for key,point in approaches do
+	local p=V(point[1],303,point[2])
+	local prompt=prompts[key]
+	assert((prompt.Parent.CFrame.Position-p).Magnitude < prompt.MaxActivationDistance,key)
+	for _,wall in walls:GetChildren() do
+		local delta=wall.CFrame:PointToObjectSpace(p)
+		assert(math.abs(delta.X)>wall.Size.X/2+1 or math.abs(delta.Z)>wall.Size.Z/2+1,key)
+	end
+end
+for key in E.upgrades do
+	local prompt=prompts[key]
+	assert(prompt.Enabled and prompt.Parent.CanCollide and prompt.ActionText:find("$10",1,true))
+	assert(prompt.ObjectText:find("→"))
+end
+assert(prompts.price.ObjectText=="Egg price $5 → $7")
+state.cash=25
+assert(E.act(state,"price"))
+redraw(state)
+assert(not prompts.price.Enabled and not prompts.price.Parent.CanCollide and prompts.production.Enabled and prompts.speed.Enabled)
+assert(prompts.hire.Enabled and not prompts.plant.Enabled)
+assert(E.act(state,"hire"))
+state.stock={"player","carrier"}
+state.shopping=59
+redraw(state)
+local stand=prompts.stock.Parent.BillboardGui.TextLabel
+assert(stand.Text=="Stand · 2\nCarrier #2")
+assert(prompts.plant.Enabled and not prompts.hire.Enabled)
+E.step(state)
+redraw(state)
+assert(stand.Text=="Stand · 1\nManual +$7")
+for _=1,60 do E.step(state) end
+redraw(state)
+assert(stand.Text:find("Carrier +$7",1,true))
+for _,npc in {dressed.Carrier,dressed.Shopper,dressed.Basket} do
+	for _,part in npc:GetDescendants() do
+		if part:IsA("BasePart") then assert(not part.CanCollide) end
+	end
+end
+print("Collision shells, all path approaches, physical upgrades, hire, patch, NPC pass-through and FIFO payout labels passed")
