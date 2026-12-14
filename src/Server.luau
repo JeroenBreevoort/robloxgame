@@ -9,7 +9,7 @@ local request = Instance.new("RemoteEvent")
 request.Name = "Tap"
 request.Parent = farm
 local s = Economy.new()
-local owner, avatar, trip, hand
+local owner, avatar, trip, hand, resting
 local previous
 
 local function nestLabel(count)
@@ -35,13 +35,16 @@ local function update()
 	local upgrades = {}
 	for key, spec in Economy.upgrades do
 		if Economy.cost(s,key) then
-			upgrades[key] = string.format("%s  •  $10\n%d%s → %d%s",spec.label,spec.base,spec.unit,spec.improved,spec.unit)
+			local prefix = if key == "price" then "$" else ""
+			upgrades[key] = string.format("%s  •  $10\n%s%d%s → %s%d%s",
+				spec.label,prefix,spec.base,spec.unit,prefix,spec.improved,spec.unit)
 		end
 	end
 	local index = table.find(s.stock,"carrier")
 	local json = HttpService:JSONEncode({
 		cash = s.cash, buttons = buttons, upgrades = upgrades, held = s.held,
 		sales = s.sales, last = s.last, basket = index, busy = trip ~= nil,
+		opening = s.sales == 0 and s.held == 0 and #s.stock == 0,
 	})
 	if previous ~= json then
 		farm:SetAttribute("View",json)
@@ -62,20 +65,37 @@ local function update()
 	end
 end
 
+local run = game:GetService("RunService")
+local lastTap = -1
 local function attach(player, character)
 	local root = character:WaitForChild("HumanoidRootPart",10)
 	local human = character:WaitForChild("Humanoid",10)
-	if player ~= owner or character ~= player.Character or not root or not human then return end
+	if not root or not human then return end
+	repeat
+		run.Heartbeat:Wait()
+		if player ~= owner or character ~= player.Character or not root.Parent then return end
+	until character:IsDescendantOf(workspace)
 	human.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	root.Anchored = true
-	root.CFrame = CFrame.new(Scene.spawn+Vector3.new(0,3,0))
+	resting = Scene.spawn+Vector3.new(0,3,0)
+	root.CFrame = CFrame.new(resting)
 	avatar = root
 	trip = nil
+	lastTap = -1
 end
 
 local function join(player)
 	if owner then return end
 	owner = player
+	player.CharacterRemoving:Connect(function(character)
+		if player == owner and avatar and avatar.Parent == character then
+			avatar, trip = nil, nil
+			if hand then
+				hand:Destroy()
+				hand = nil
+			end
+		end
+	end)
 	player.CharacterAdded:Connect(function(character)
 		attach(player,character)
 	end)
@@ -96,7 +116,6 @@ end)
 Players.PlayerAdded:Connect(join)
 for _, player in Players:GetPlayers() do join(player) end
 
-local lastTap = -1
 request.OnServerEvent:Connect(function(player, action)
 	if player ~= owner or trip or not avatar or not avatar.Parent or type(action) ~= "string" then return end
 	if #action > 16 or s.time-lastTap < 0.15 then return end
@@ -115,8 +134,11 @@ end)
 update()
 farm.Parent = workspace
 local accumulated = 0
-game:GetService("RunService").Heartbeat:Connect(function(dt)
+run.Heartbeat:Connect(function(dt)
 	if not owner or not avatar or not avatar.Parent then return end
+	if not trip and (avatar.Position-resting).Magnitude > 0.05 then
+		avatar.CFrame = CFrame.new(resting)
+	end
 	accumulated += dt
 	while accumulated >= 0.1 do
 		accumulated -= 0.1
@@ -127,6 +149,7 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 			local p = trip.from:Lerp(trip.to,progress)
 			avatar.CFrame = CFrame.new(p+Vector3.new(0,math.abs(math.sin(progress*math.pi*4))*0.34,0))
 			if trip.ticks == 10 then
+				resting = trip.to
 				Economy.act(s,trip.action)
 				trip = nil
 			end

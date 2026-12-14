@@ -11,6 +11,7 @@ One server, one short session. The first player operates the farm; use **Play So
 
 ## Operator checks (not player instructions)
 
+- Before tapping, wait five seconds. The avatar should stay on the farm at `(0, 303, 8)` even with a lower SpawnLocation. Use Reset Character, wait for respawn and check again; verify Output has no movement warning. Confirm the first Collect button is gold, the labels sit below the nests without hiding either hen, hover stays colored, and Egg price shows `$5 → $7`. Check phone landscape as well as desktop.
 - Confirm the opening has one hen, two eggs, the empty stand and $0. Collect both, stock, verify no cash until the shopper arrives six seconds later. Look for one egg in the departing shopper’s hand, a falling count and +5 at the stand and balance.
 - Buy the $10 hen after two sales; verify its arrival, a separate nest and the three $10 choices. Check laying 12 → 8 seconds, price 5 → 7 and shopper interval 6 → 4 seconds. Buy one, verify the other two remain and hire becomes available for $15. The speed change applies to future intervals, preserving any approach already underway.
 - Hire with manual stock still queued. Confirm pickup from a real nest, basket movement, delivery and a basket badge showing the earliest carrier egg’s FIFO position, then a basket on its payout. Verify manual collection still works. Full nests hold three; held eggs and stock use numeric totals, with representative props (up to three eggs displayed on the shelf).

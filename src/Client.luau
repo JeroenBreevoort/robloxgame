@@ -32,7 +32,7 @@ local function badge(action, background, foreground)
 	item.Visible = false
 	item.Parent = gui
 	local font = Instance.new("UITextSizeConstraint")
-	font.MaxTextSize = 19
+	font.MaxTextSize = 26
 	font.Parent = item
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0,12)
@@ -44,6 +44,7 @@ local function badge(action, background, foreground)
 	padding.PaddingBottom = UDim.new(0.1,0)
 	padding.Parent = item
 	if action then
+		item.AutoButtonColor = false
 		item.Activated:Connect(function() tap(action) end)
 	end
 	return item
@@ -58,8 +59,8 @@ local function showCash()
 end
 local buttons, upgrades = {}, {}
 local stations = {
-	nest1 = {-18,-12,10}, nest2 = {-6,-12,10}, hen = {-6,-12,10},
-	stock = {12,-12,13}, hire = {-17,12,14}, plant = {12,12,15},
+	nest1 = {-18,3,11.5}, nest2 = {-6,3,11.5}, hen = {-6,3,11.5},
+	stock = {12,3,16}, hire = {-17,13,17}, plant = {12,13,17},
 }
 local order = {"production","price","speed"}
 for name in stations do
@@ -78,7 +79,8 @@ local function refresh()
 	for name, button in buttons do
 		button.Visible = view.buttons[name] ~= nil
 		button.Text = view.buttons[name] or ""
-		local active = (name == "stock" and view.held > 0) or name == "plant"
+		local active = (name == "nest1" and view.opening)
+			or (name == "stock" and view.held > 0) or name == "plant"
 			or (name == "hen" and view.cash >= 10) or (name == "hire" and view.cash >= 15)
 		button.BackgroundColor3 = if active then gold else paper
 	end
@@ -117,10 +119,10 @@ local function layout()
 	camera.CFrame = CFrame.lookAt(center+Vector3.new(0,120,80),center)
 	camera.Focus = CFrame.new(center)
 	camera.FieldOfView = math.deg(2*math.atan(size.Y/(2*scale*(camera.CFrame.Position-center).Magnitude)))
-	local h = math.clamp(scale*2.3,32,52)
+	local h = math.clamp(scale*3.6,36,58)
 	local function place(item,x,z,width)
 		local p = camera:WorldToViewportPoint(center+Vector3.new(x,0,z))
-		item.Position = UDim2.fromOffset(p.X,p.Y)
+		item.Position = UDim2.fromOffset(p.X,math.min(p.Y,size.Y-h*2.14-12))
 		item.Size = UDim2.fromOffset(width*scale,h)
 	end
 	for name, spec in stations do
@@ -129,8 +131,8 @@ local function layout()
 	place(payout,19,-7,6)
 	place(basket,4,-7,6)
 	balance.Position = UDim2.new(0.5,0,0,h/2+7)
-	balance.Size = UDim2.fromOffset(math.clamp(scale*14,140,260),h)
-	local width = math.min(size.X*0.29,205)
+	balance.Size = UDim2.fromOffset(math.clamp(scale*18,160,320),h)
+	local width = math.min(size.X*0.29,255)
 	for i,name in order do
 		local button = upgrades[name]
 		button.Position = UDim2.new(0.5,(i-2)*(width+7),1,-h*0.82-8)
@@ -164,4 +166,15 @@ input.TouchTapInWorld:Connect(function(point,processed)
 end)
 game:GetService("RunService"):BindToRenderStep("FarmView",Enum.RenderPriority.Camera.Value+1,layout)
 local controller = player.PlayerScripts:WaitForChild("PlayerModule",10)
-if controller then require(controller):GetControls():Disable() end
+if controller then
+	local controls = require(controller):GetControls()
+	local function disableMovement(character)
+		repeat
+			game:GetService("RunService").Heartbeat:Wait()
+			if player.Character ~= character then return end
+		until character:IsDescendantOf(workspace) and character:FindFirstChildOfClass("Humanoid")
+		controls:Disable()
+	end
+	player.CharacterAdded:Connect(disableMovement)
+	if player.Character then task.spawn(disableMovement,player.Character) end
+end

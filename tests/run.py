@@ -18,3 +18,9 @@ with TemporaryDirectory() as directory:
     harness = Path(directory) / "test.luau"
     harness.write_text(expected + (root / "tests/installer.luau").read_text().replace("__INSTALL__", installer.read_text()))
     run(["luau", harness], check=True)
+    spawn = (root / "tests/spawn.luau").read_text()
+    server = (root / "src/Server.luau").read_text()
+    economy = (root / "src/Economy.luau").read_text()
+    spawn = spawn.replace('require("../src/Economy")', "(function()\n" + economy + "\nend)()")
+    harness.write_text(spawn.replace("__SERVER__", server))
+    run(["luau", harness], check=True)
