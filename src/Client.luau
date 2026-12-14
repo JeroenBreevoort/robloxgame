@@ -61,8 +61,8 @@ local function showCash()
 end
 local buttons, upgrades = {}, {}
 local stations = {
-	nest1 = {-18,4.6,11.5}, nest2 = {-6,4.6,11.5}, hen = {-6,4.6,11.5},
-	stock = {12,4.6,16}, hire = {-17,13,17}, plant = {12,13,17},
+	nest1 = {-18,4.9,11.5}, nest2 = {-6,4.9,11.5}, hen = {-6,4.9,11.5},
+	stock = {12,4.9,16}, hire = {-17,13,17}, plant = {12,13,17},
 }
 local order = {"production","price","speed"}
 for name in stations do
@@ -135,7 +135,7 @@ local function layout()
 		place(buttons[name],spec[1],spec[2],spec[3])
 	end
 	place(payout,19,-7,6)
-	place(basket,20,-15,6)
+	place(basket,20,-16,6)
 	balance.Position = UDim2.new(0.5,scale*3,0,h/2+7)
 	balance.Size = UDim2.fromOffset(math.clamp(scale*18,160,320),h)
 	milestone.Position = UDim2.new(0.5,0,0,h*1.5+12)
