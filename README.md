@@ -1,0 +1,50 @@
+# FarmGame • first playable
+
+One server, one short session. The first player operates the farm; use **Play Solo**, not Run. Stop and restart to reset. No persistence, external asset loading or production deployment.
+
+## Install in private FarmGame
+
+1. Open the intended private place in **Studio edit mode** with Play stopped. Save a local backup. Check for unrelated gameplay scripts (including any old pilot), custom cameras or geometry around `(0, 300, 0)`; resolve conflicts separately. Do not remove imported art. No plugin, package manager, upload or publish step is required.
+2. **One edit operation:** execute the entire generated `install.luau` as a single Luau chunk with Studio MCP in edit mode, or paste it once into Studio’s Command Bar and run. Do not execute `installer.luau` (the source template). Expect `FarmGame installed: FarmSession + 3 modules, FarmView`.
+3. Verify `ServerScriptService.FarmSession` (Script) with `Art`, `Economy`, `Scene` (ModuleScripts) and `StarterPlayer.StarterPlayerScripts.FarmView` (LocalScript). These are the only edit-time writes. Rerunning updates owned Source in place. A duplicate, unmarked name collision or pre-existing `Workspace.FarmSession` aborts preflight. Do not rename unrelated assets automatically. If a write fails, resolve the permission or source-edit conflict and repeat. The installer never deletes instances.
+4. **Play** with one client; check Output on server and client. The farm appears only at runtime in `Workspace.FarmSession`, on an elevated platform with a fixed camera. A tap on a station or its label sends an action, not an amount. The avatar moves automatically; allow one second for a trip. Also check a phone in landscape using Device Emulator. Stop before saving any approved private edits; do not publish.
+
+## Operator checks (not player instructions)
+
+- Confirm the opening has one hen, two eggs, the empty stand and $0. Collect both, stock, verify no cash until the shopper arrives six seconds later. Look for one egg in the departing shopper’s hand, a falling count and +5 at the stand and balance.
+- Buy the $10 hen after two sales; verify its arrival, a separate nest and the three $10 choices. Check laying 12 → 8 seconds, price 5 → 7 and shopper interval 6 → 4 seconds. Buy one, verify the other two remain and hire becomes available for $15. The speed change applies to future intervals, preserving any approach already underway.
+- Hire with manual stock still queued. Confirm pickup from a real nest, basket movement, delivery and a basket badge showing the earliest carrier egg’s FIFO position, then a basket on its payout. Verify manual collection still works. Full nests hold three; held eggs and stock use numeric totals, with representative props (up to three eggs displayed on the shelf).
+- Plant the free seed, watch from the patch. In **server** Explorer inspect `Workspace.FarmSession` attributes `PlantedAt`, `CarrierSalesBeforePlant`, `CarrierSalesAfterPlant`, `CompletedAt`. Times are session seconds; absent means not yet reached. Completion is only the first carrier sale after planting, never old manual stock. Repeat with a carrier sale **before** planting: it increments only the before count; plant and wait for the next carrier sale. Verify the loop continues.
+- For the unaided test give only the goal “Get your farm earning while you plant something.” Record payout explanation, upgrade prediction, delegation order and what the player still had to do. The checks above are for the operator, not a tutorial.
+
+## Optional approved art
+
+In edit mode, place an approved **copy** as a direct child of `ServerStorage.FarmArt` (Folder). Exact case-sensitive names below; missing slots use native parts. No code change or reinstall: restart Play. Nothing is fetched by ID. For the approved crate (120308855897252), use `Crate` only if already available locally. No import is required.
+
+Use one Archivable static Model or MeshPart per slot, upright +Y, front +Z, axis-aligned, at 1 Blender unit per stud. No scripts, constraints, hidden helpers or extra collision bounds. Runtime clones are anchored, made noncolliding, uniformly scaled to the listed X width and positioned by bottom center. Keep similar proportions; sockets do not follow arbitrary shapes. Original instances stay untouched.
+
+| Name | Width (studs) | Placement |
+| --- | ---: | --- |
+| Hen | 2.7 | Perch |
+| Nest | 5 | Egg bases at +0.88 Y |
+| Egg | 0.91 | Nest, hand, counter, basket |
+| Stand | 9.1 | Counter top +2.22 Y; crate center +1.66 Z |
+| Crate | 4 | Open top, eggs start +0.5 Y |
+| Carrier, Shopper | 2.7 each | Standing height ~4.5 |
+| Basket | 2 | Hiring marker and carrier’s hands |
+| Patch | 8 | Soil top ~0.5 Y |
+| Seed, Sprout | 2.1, 1.6 | Packet and planted marker |
+
+## Build and verify in the cloud
+
+With Python 3 and the Luau CLI (`luau`, `luau-compile`) on PATH:
+
+```sh
+python3 tests/run.py
+python3 build.py install.luau
+sha256sum install.luau
+```
+
+The tests compile the generated installer and gameplay sources, run the real economy and execute the installer against a mock hierarchy. They do not validate Studio permissions, camera, interactions, rendering, streaming or asset fit.
+
+The deterministic throughput check simulates immediate manual transfers for ten minutes after one minute of warm-up. Two hens and the base stand give 10 sales/min ($50). Either speed upgrade alone still averages 10: production builds a queue and faster shopping can drain it. Price alone gives $70/min; both throughput upgrades together give $75/min before price. Price wins steady-state single-upgrade earnings, not necessarily time to the next purchase with backlogged eggs. Keep provisional numbers for the unaided test.
