@@ -20,21 +20,11 @@ One server, one short session. The first player operates the farm; use **Play So
 
 ## Optional approved art
 
-In edit mode, place an approved **copy** as a direct child of `ServerStorage.FarmArt` (Folder). Exact case-sensitive names below; missing slots use native parts. No code change or reinstall: restart Play. Nothing is fetched by ID. For the approved crate (120308855897252), use `Crate` only if already available locally. No import is required.
+In edit mode, place an approved **copy** as a direct child of `ServerStorage.FarmArt` (Folder). See [art-slots.md](art-slots.md) for exact names, scales, sockets, clearance requirements and axes. Missing slots use native parts. No code change or reinstall: restart Play. Nothing is fetched by ID. Leave `Crate` absent until a matching **empty** crate is approved; the egg-filled pilot would show false stock.
 
 Use one Archivable static Model or MeshPart per slot, upright +Y, front +Z, axis-aligned, at 1 Blender unit per stud. No scripts, constraints, hidden helpers or extra collision bounds. Runtime clones are anchored, made noncolliding, uniformly scaled to the listed X width and positioned by bottom center. Keep similar proportions; sockets do not follow arbitrary shapes. Original instances stay untouched.
 
-| Name | Width (studs) | Placement |
-| --- | ---: | --- |
-| Hen | 2.7 | Perch |
-| Nest | 5 | Egg bases at +0.88 Y |
-| Egg | 0.91 | Nest, hand, counter, basket |
-| Stand | 9.1 | Counter top +2.22 Y; crate center +1.66 Z |
-| Crate | 4 | Open top, eggs start +0.5 Y |
-| Carrier, Shopper | 2.7 each | Standing height ~4.5 |
-| Basket | 2 | Hiring marker and carrier’s hands |
-| Patch | 8 | Soil top ~0.5 Y |
-| Seed, Sprout | 2.1, 1.6 | Packet and planted marker |
+Check the shared coop behind both perches and the separate Open sign. Tap the nest, hen, crate and sign; watch for clear sightlines to the three displayed eggs. Inspect the turning carrier’s basket and shopper’s egg, including their tilt in motion. Check that both seed packet and planted sprout sit on the soil. Test with native placeholders first, then repeat with any approved copies.
 
 ## Build and verify in the cloud
 
@@ -46,6 +36,6 @@ python3 build.py install.luau
 sha256sum install.luau
 ```
 
-The tests compile the generated installer and gameplay sources, run the real economy and execute the installer against a mock hierarchy. They do not validate Studio permissions, camera, interactions, rendering, streaming or asset fit.
+The tests compile the generated installer and gameplay sources, run the real economy and execute the installer and spawn lifecycle against mocks. For the scene check run `lune run tests/scene.luau` from this directory (Lune 0.11.2). This uses Roblox-compatible instances and CFrame math with mocked Model bounds and pivot methods. Tests do not validate Studio permissions, actual screen rendering, interactions, streaming or imported mesh fit.
 
 The deterministic throughput check simulates immediate manual transfers for ten minutes after one minute of warm-up. Two hens and the base stand give 10 sales/min ($50). Either speed upgrade alone still averages 10: production builds a queue and faster shopping can drain it. Price alone gives $70/min; both throughput upgrades together give $75/min before price. Price wins steady-state single-upgrade earnings, not necessarily time to the next purchase with backlogged eggs. Keep provisional numbers for the unaided test.

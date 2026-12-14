@@ -21,6 +21,21 @@ Art.block = block
 local ball = Enum.PartType.Ball
 local build = {}
 
+function build.Coop(m)
+	block(m,0xCA5945,0,3.45,-1.35, 6.4,5.6,5.4)
+	block(m,wood,0,2.96,1.42, 2.75,3.75,0.24)
+	block(m,honey,0,1.03,1.61, 6.7,0.4,0.65)
+	for _,sign in {-1,1} do
+		block(m,0x328879,sign*2.11,3.08,1.5, 1.18,3.25,0.34)
+		block(m,cream,sign*2.11,3.08,1.69, 0.74,0.74,0.1,nil,45)
+		block(m,0x285C54,sign*1.68,6.99,-1.18, 4.23,0.48,6.36,nil,-sign*36)
+	end
+	block(m,cream,0,5.23,1.6, 5.88,0.34,0.48)
+	for i = 0,4 do
+		block(m,honey,0,0.1+i*0.2,4.1-i*0.5, 2.38,0.2,0.52)
+	end
+end
+
 function build.Hen(m)
 	for _, x in {-0.48, 0.48} do
 		block(m,honey,x,0.4,0, 0.25,0.8,0.32)
@@ -40,7 +55,7 @@ function build.Egg(m)
 end
 
 function build.Crate(m)
-	block(m,wood,0,0.12,0, 4,0.24,2)
+	block(m,wood,0,0.25,0, 4,0.5,2)
 	for _, sign in {-1,1} do
 		for _, y in {0.32,0.76} do
 			block(m,honey,0,y,sign, 4,0.34,0.14)
@@ -51,24 +66,44 @@ end
 
 function build.Nest(m)
 	block(m,wood,0,0.3,0, 5,0.6,3.6)
-	block(m,0xF6CA69,0,0.66,0, 4.9,0.6,3.5,ball)
-	for _, z in {-1.6,1.6} do
-		block(m,honey,0,0.68,z, 5,0.45,0.28)
+	block(m,0xF6CA69,0,0.74,0, 4.9,0.28,3.18)
+	for _, z in {-1.45,1.45} do
+		block(m,honey,0,0.88,z, 5,0.56,0.28)
 	end
 end
 
 function build.Stand(m)
-	block(m,wood,0,1,0, 8,2,3.8)
+	block(m,wood,0,1.42,0, 8,2.84,5.8)
 	for i = -3,3 do
-		block(m,honey,i,1,1.94, 0.88,1.75,0.1)
+		block(m,honey,i,1.42,2.94, 0.88,2.58,0.1)
 		local stripe = if i%2 == 0 then cream else 0xE4543E
-		block(m,stripe,i*1.3,6,-0.85, 1.3,0.43,3.5)
-		block(m,stripe,i*1.3,5.65,0.8, 1.3,0.86,0.3,ball)
+		block(m,stripe,i*1.3,7.55,-1.35, 1.3,0.63,3.64)
+		block(m,stripe,i*1.3,7.37,0.34, 1.3,0.64,0.3,ball)
 	end
 	for _,x in {-3.6,3.6} do
-		block(m,wood,x,4,-1.3, 0.4,4,0.4)
+		block(m,wood,x,5.2,-0.3, 0.4,4.4,0.4)
 	end
-	block(m,cream,0,2.1,0, 8.4,0.25,4.25)
+	block(m,wood,0,7.14,0.2, 7.6,0.28,0.55)
+	block(m,cream,0,2.97,0, 8.4,0.26,6.34)
+end
+
+function build.OpenSign(m)
+	for _,x in {-1.3,1.3} do
+		block(m,honey,x,1.84,0, 0.14,0.7,0.14)
+	end
+	local panel = block(m,0x23675E,0,0.8,0, 3.89,1.6,0.48)
+	local face = Instance.new("SurfaceGui")
+	face.Face = Enum.NormalId.Back
+	face.CanvasSize = Vector2.new(390,160)
+	face.Parent = panel
+	local text = Instance.new("TextLabel")
+	text.Size = UDim2.fromScale(1,1)
+	text.BackgroundTransparency = 1
+	text.Font = Enum.Font.GothamBold
+	text.TextColor3 = Color3.fromHex("FFF1CB")
+	text.TextScaled = true
+	text.Text = "Open"
+	text.Parent = face
 end
 
 local function person(m, jacket, skin, hat)
@@ -92,18 +127,17 @@ function build.Shopper(m)
 end
 
 function build.Basket(m)
-	block(m,wood,0,0.4,0, 1.94,0.8,1.44)
-	block(m,honey,0,0.76,0, 2.08,0.2,1.58)
+	block(m,wood,0,0.31,0, 1.94,0.62,1.24)
+	block(m,honey,0,0.55,0, 2,0.14,1.28)
 	for _,x in {-0.9,0.9} do
-		block(m,honey,x,1.14,0, 0.16,1,0.16)
+		block(m,honey,x,0.89,0, 0.16,0.62,0.95)
 	end
-	block(m,honey,0,1.63,0, 1.94,0.16,0.16)
 end
 
 function build.Patch(m)
 	block(m,wood,0,0.15,0, 8,0.3,5)
 	for i = -2,2 do
-		block(m,0xAA6545,i*1.5,0.36,0, 1.34,0.38,4.6)
+		block(m,0xAA6545,i*1.5,0.35,0, 1.34,0.3,4.6)
 	end
 end
 
@@ -120,6 +154,7 @@ function build.Sprout(m)
 end
 
 local widths = {
+	Coop=7.19, OpenSign=3.89,
 	Hen=2.7, Egg=0.91, Crate=4, Nest=5, Stand=9.1, Carrier=2.7,
 	Shopper=2.7, Basket=2, Patch=8, Seed=2.1, Sprout=1.6,
 }
@@ -128,7 +163,7 @@ function Art.make(parent, name, position, action)
 	local source = assets and assets:FindFirstChild(name)
 	local model = Instance.new("Model")
 	model.Name = name
-	if source and (source:IsA("BasePart") or source:IsA("Model") and source:FindFirstChildWhichIsA("BasePart", true)) then
+	if source and source.Archivable and (source:IsA("BasePart") or source:IsA("Model") and source:FindFirstChildWhichIsA("BasePart", true)) then
 		local copy = source:Clone()
 		copy.Parent = model
 		for _,child in model:GetDescendants() do
